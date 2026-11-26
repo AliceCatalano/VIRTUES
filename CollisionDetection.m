@@ -55,7 +55,7 @@ SUBJECT = 'io';
 % Baseline/training, they are a single continuous acquisition with no
 % Level/rep subfolder, so they need their own branch there, not just a
 % listing here.
-validPhases = {'Baseline1','Baseline2','level_L1','level_L2','level_L3','level_L4','level_L5', 'Test1', 'Test2'};
+validPhases = {'Baseline1','Baseline2','level_L1','level_L2','level_L3','level_L4','level_L5', 'Test1', 'Test2','Test3'};
 fprintf('\nValid phases: %s\n', strjoin(validPhases, ', '));
 PHASE = input('Enter phase to analyse: ', 's');
 

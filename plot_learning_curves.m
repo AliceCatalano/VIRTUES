@@ -44,14 +44,19 @@ function plot_learning_curves(cfg)
         'scr_mean_amp',            'Mean SCR amplitude (uS)',    Teda
         'collision_scr_amp_mean',  'Event-locked SCR amp. (uS)', Teda
         'pupil_mean',              'Mean pupil diam. (a.u.)',    Teye
-        'pupil_slope',             'Within-trial pupil slope',   Teye
+        % OLD (column not in eye_features_v2, replaced 2026-11-26): 'pupil_slope',             'Within-trial pupil slope',   Teye
+        'pupil_mean_norm',         'Pupil, normalised to rest',   Teye
+        'gaze_entropy',            'Gaze entropy (bits)',         Teye
+        'fixation_rate',           'Fixation rate',               Teye
+        'fixation_mean_dur',       'Mean fixation duration',      Teye
         'gaze_dispersion',         'Gaze dispersion (a.u.)',     Teye
         'saccade_rate',            'Saccade rate (per s)',       Teye
         'duration_s',              'Completion time (s)',        Tperf
         'n_collisions',            'Collisions (count)',         Tperf
         };
 
-    fig = figure('Name', 'Training-phase learning curves', 'Position', [50 50 1900 850]);
+    % OLD (2 rows, 10 panels; 13 panels now): fig = figure('Name', 'Training-phase learning curves', 'Position', [50 50 1900 850]);
+    fig = figure('Name', 'Training-phase learning curves', 'Position', [50 50 1900 1250]);
     sgtitle('Training-phase trajectories by repetition (raw group means \pm SEM)', 'FontWeight', 'bold');
 
     for oi = 1:size(outcomes, 1)
@@ -61,7 +66,8 @@ function plot_learning_curves(cfg)
 
         Ttr = Tsrc(strcmp(Tsrc.phase_type, 'training') & isfinite(Tsrc.(outcome)), :);
 
-        subplot(2, 5, oi); hold on;
+        % OLD (column not in eye_features_v2, replaced 2026-11-26): subplot(2, 5, oi); hold on;
+        subplot(3, 5, oi); hold on;
         for grp = [false true]
             Tg = Ttr(Ttr.haptic == grp, :);
             subj_list = unique(Tg.subject);

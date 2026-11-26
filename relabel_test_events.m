@@ -55,7 +55,7 @@ if isempty(RAW_EVENTS_ROOT)
            'containing the raw Test1/Test2 events.csv files before running.']);
 end
 
-phases = {'Test1', 'Test2'};
+phases = {'Test1', 'Test2','Test3'};
 n_fixed = 0; n_skipped = 0; n_already_clean = 0;
 
 for si = 1:numel(cfg.all_subjects)

@@ -49,7 +49,7 @@ for si=1:numel(cfg.all_subjects)
 end
 T_qual=cell2table(rows,'VariableNames',{'subject','phase_type','phase','acquisition','repetition','level','n_samples','blink_frac','pct_valid','n_reordered','n_outlier_speed','n_outlier_local','status','flagged'});
 if ~exist(cfg.output_root,'dir'), mkdir(cfg.output_root); end
-save(fullfile(cfg.output_root,'eye_quality.mat'),'T_qual');
+%save(fullfile(cfg.output_root,'eye_quality.mat'),'T_qual');
 writetable(T_qual,fullfile(cfg.output_root,'eye_quality.csv'));
 
 fprintf('\n=== EYE QUALITY SUMMARY (flagging: pct_valid<70%% OR blink_frac>0.40 only) ===\n');

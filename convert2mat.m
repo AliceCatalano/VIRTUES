@@ -85,6 +85,19 @@ function process_trial_folder(src, dst, FS_NIDAQ, FS_GSR)
     if has_eye
         eye = readtable(eye_file);
         fprintf('  Loaded eye.csv    (%d rows)\n', height(eye));
+        % EYE CLOCK FIX (2026-11-26): timestamp_unix_seconds is the Neon phone clock, never synced with the PC
+        % (offset 0.1-2.1 s, different per subject). Put it on the PC clock with the smallest arrival delay
+        % (recording_time - timestamp) of the first second. Same rule as claude_eye_clock_fix.m.
+        eye_t_phone = eye.timestamp_unix_seconds;
+        eye_offset  = 0;
+        if ismember('recording_time', eye.Properties.VariableNames)
+            first      = eye.recording_time <= min(eye.recording_time) + 1;
+            eye_offset = min(eye.recording_time(first) - eye_t_phone(first));
+        else
+            warning('eye.csv has no recording_time: eye time left on the phone clock');
+        end
+        eye_t_unix = eye_t_phone + eye_offset;
+        fprintf('  Eye clock offset: %+.3f s\n', eye_offset);
     end
 
     % --- Audio--------
@@ -172,7 +185,7 @@ function process_trial_folder(src, dst, FS_NIDAQ, FS_GSR)
         all_unix = [all_unix; gsr.pc_time];
     end
     if has_eye
-        all_unix = [all_unix; eye.timestamp_unix_seconds];
+        all_unix = [all_unix; eye_t_unix];
     end
     if has_audio
         all_unix = [all_unix; audio.recording_time];
@@ -350,8 +363,11 @@ function process_trial_folder(src, dst, FS_NIDAQ, FS_GSR)
 
 % SAVE eye.mat---
     if has_eye
-        EYE.time_rel   = eye.timestamp_unix_seconds - t0_unix;
-        EYE.time_unix  = eye.timestamp_unix_seconds;
+        EYE.time_rel        = eye_t_unix - t0_unix;
+        EYE.time_unix       = eye_t_unix;
+        EYE.time_unix_phone = eye_t_phone;
+        EYE.clock_offset_s  = eye_offset;
+        EYE.clock_fixed     = 'convert2mat: + min(recording_time - timestamp) over first 1 s';
 
         % Store all remaining numeric columns as data
         eye_vars  = eye.Properties.VariableNames;

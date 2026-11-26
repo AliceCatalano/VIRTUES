@@ -125,7 +125,8 @@ function p_fdr = local_get_pfdr(stat_sources, outcome, fam_field)
     src_field = '';
     if ismember(outcome, {'scl_mean','scr_freq','scr_mean_amp','collision_scr_amp_mean'})
         src_field = 'gsr';
-    elseif ismember(outcome, {'pupil_mean','pupil_slope','gaze_dispersion','saccade_rate','collision_pupil_response_mean'})
+    % OLD (column not in eye_features_v2, replaced 2026-11-26): elseif ismember(outcome, {'pupil_mean','pupil_slope','gaze_dispersion','saccade_rate','collision_pupil_response_mean'})
+    elseif ismember(outcome, {'pupil_mean','pupil_mean_norm','gaze_entropy','fixation_rate','fixation_mean_dur','gaze_dispersion','saccade_rate','collision_pupil_response_mean'})
         src_field = 'eye';
     elseif ismember(outcome, {'duration_s','n_collisions'})
         src_field = 'perf';

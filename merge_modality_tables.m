@@ -50,8 +50,11 @@ function T = merge_modality_tables(cfg)
 
     eda_cols  = {'scl_mean','scl_range','scl_slope','scr_freq','scr_mean_amp','scr_max_amp','scr_auc', ...
                  'gsr_mean','gsr_std','gsr_rms','collision_scr_amp_mean','collision_response_rate'};
-    eye_cols  = {'pupil_mean','pupil_mean_bc','pupil_mean_pctchg','pupil_slope','pupil_slope_norm','gaze_dispersion', ...
-                 'saccade_rate','collision_pupil_response_mean','collision_saccade_response_rate'};
+    % OLD (column not in eye_features_v2, replaced 2026-11-26): 
+    % eye_cols  = {'pupil_mean','pupil_mean_bc','pupil_mean_pctchg','pupil_slope','pupil_slope_norm','gaze_dispersion', ...
+    %              'saccade_rate','collision_pupil_response_mean','collision_saccade_response_rate'};
+    eye_cols  = {'pupil_mean','pupil_mean_norm','gaze_dispersion','gaze_entropy','saccade_rate', ...
+                 'fixation_rate','fixation_mean_dur','collision_pupil_response_mean'};
     perf_cols = {'duration_s','n_collisions'};
 
     base_cols = [keys, {'group','haptic','phase_type','level','repetition'}];

@@ -1,4 +1,4 @@
-function plot_layer1_levels(cfg)
+functionC
 % PLOT_LAYER1_LEVELS  Visualizes layer1_levels_comparisons.m's results
 % (run that function first -- requires cfg.output_root/layer1_levels_results.mat).
 %
@@ -33,7 +33,11 @@ function plot_layer1_levels(cfg)
         'scr_freq',          sources.eda
         'scr_mean_amp',      sources.eda
         'pupil_mean',        sources.eye
-        'pupil_slope_norm',  sources.eye
+        % OLD (column not in eye_features_v2, replaced 2026-11-26): 'pupil_slope_norm',  sources.eye
+        'pupil_mean_norm',   sources.eye
+        'gaze_entropy',      sources.eye
+        'fixation_rate',     sources.eye
+        'fixation_mean_dur', sources.eye
         'gaze_dispersion',   sources.eye
         'saccade_rate',      sources.eye
         'tssf',          sources.force_vibration

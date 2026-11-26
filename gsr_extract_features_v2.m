@@ -117,6 +117,7 @@ function [T, T_coll] = gsr_extract_features_v2(cfg)
                 rows(end+1,:) = {subj,group,haptic,phase_type,phase,acq,level_this,rep_this,duration_s,scl_mean,scl_range,scl_slope,scr_freq,...
                     scr_mean_amp,scr_max_amp,scr_auc,gsr_mean_,gsr_std_,gsr_rms_,scl_mean_bc,scl_mean_pctchg,gsr_mean_bc,gsr_mean_pctchg,...
                     scr_mean_amp_bc,n_coll,coll_scr_amp_mean,coll_response_rate,coll_scr_amp_mean_bc}; %#ok<AGROW>
+               
             end
         end
         fprintf('Processed %s\n', subj);

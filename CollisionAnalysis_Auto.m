@@ -37,14 +37,10 @@ REVIEW_LOW_N  = 2;
 REVIEW_HIGH_N = 10;
 
 INTENSITY_WIN_SEC    = 0.10;       % ± half-window around each collision (s)
-
+cfg = config();
 % SECTION 2 — ASK USER FOR SUBJECT ONLY
 base = expanduser(BASE_FOLDER);
-SUBJECTS_TO_RUN = {'subject_io'};
-if isempty(SUBJECTS_TO_RUN)
-    d = dir(fullfile(base, 'subject_io'));
-    SUBJECTS_TO_RUN = {d([d.isdir]).name};
-end
+SUBJECTS_TO_RUN = cfg.all_subjects;      % subject_s02N ... subject_s47H, from config.m
 sprintf('Subjects found (%d): %s\n\n', numel(SUBJECTS_TO_RUN), strjoin(SUBJECTS_TO_RUN, ', '));
 
 for subjIdx = 1:numel(SUBJECTS_TO_RUN)
@@ -65,7 +61,7 @@ for subjIdx = 1:numel(SUBJECTS_TO_RUN)
     diary on;
     
     % SECTION 3 — LOOP THROUGH ALL PHASES AUTOMATICALLY
-    allPhases = {'Test1','Test2','Baseline1','Baseline2','level_L1','level_L2','level_L3','level_L4','level_L5'};
+    allPhases = {'Test3','Test1','Test2','Baseline1','Baseline2','level_L1','level_L2','level_L3','level_L4','level_L5'};
     
     fprintf('\n=== CollisionDetection_Local — FULL AUTO MODE ===\n');
     fprintf('Subject : %s\n', SUBJECT);
@@ -233,7 +229,7 @@ for subjIdx = 1:numel(SUBJECTS_TO_RUN)
                 AUDIO_BP_LOW, AUDIO_BP_HIGH, AUDIO_RMS_WIN_SEC, thresh, INTENSITY_WIN_SEC);
     
             out_file = fullfile(acq_folder, 'collision_results.mat');
-            %save(out_file, 'results');
+            save(out_file, 'results');
     
             tag = 'ok';
             if flagged, tag = 'CHECK'; end
@@ -278,11 +274,11 @@ REVIEW_HIGH_N = 10;
 
 base = expanduser(BASE_FOLDER);
 
-d = dir(fullfile(base, 'subject_*'));
-SUBJECTS = {d([d.isdir]).name};
+cfg = config();
+SUBJECTS = cfg.all_subjects;
 fprintf('Found %d subjects.\n', numel(SUBJECTS));
 
-allPhases = {'Baseline1','Baseline2','level_L1','level_L2','level_L3','level_L4','level_L5','Test1','Test2'};
+allPhases = {'Baseline1','Baseline2','level_L1','level_L2','level_L3','level_L4','level_L5','Test1','Test2','Test3'};
 
 % ── BUILD SESSION LABEL LIST (fixed column order for heatmap) ────────────
 session_labels = {};

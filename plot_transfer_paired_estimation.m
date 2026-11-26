@@ -46,12 +46,16 @@ function plot_transfer_paired_estimation(cfg)
         'scr_freq',       sources.eda
         'scr_mean_amp',   sources.eda
         'pupil_mean',     sources.eye
-        'pupil_slope',    sources.eye
+        % OLD (column not in eye_features_v2, replaced 2026-11-26): 'pupil_slope',    sources.eye
+        'pupil_mean_norm',sources.eye
+        'gaze_entropy',   sources.eye
+        'fixation_rate',  sources.eye
+        'fixation_mean_dur',sources.eye
         'gaze_dispersion',sources.eye
         'saccade_rate',   sources.eye
         'duration_s',     sources.perf
         'n_collisions',   sources.perf
-        'tssf_raw',           sources.force_vibration
+        'tssf',           sources.force_vibration
         'tssv',           sources.force_vibration
         };
     outcome_list = outcome_list(~cellfun(@isempty, outcome_list(:,2)), :);
@@ -158,11 +162,12 @@ function p_fdr = local_get_pfdr(stat_sources, outcome, fam_field)
     src_field = '';
     if ismember(outcome, {'scl_mean','scr_freq','scr_mean_amp','collision_scr_amp_mean'})
         src_field = 'gsr';
-    elseif ismember(outcome, {'pupil_mean','pupil_slope','gaze_dispersion','saccade_rate','collision_pupil_response_mean'})
+    % OLD (column not in eye_features_v2, replaced 2026-11-26): elseif ismember(outcome, {'pupil_mean','pupil_slope','gaze_dispersion','saccade_rate','collision_pupil_response_mean'})
+    elseif ismember(outcome, {'pupil_mean','pupil_mean_norm','gaze_entropy','fixation_rate','fixation_mean_dur','gaze_dispersion','saccade_rate','collision_pupil_response_mean'})
         src_field = 'eye';
     elseif ismember(outcome, {'duration_s','n_collisions'})
         src_field = 'perf';
-    elseif ismember(outcome, {'tssf_raw','tssv'})
+    elseif ismember(outcome, {'tssf','tssv'})
         src_field = 'force_vibration';
     end
     if isempty(src_field), return; end

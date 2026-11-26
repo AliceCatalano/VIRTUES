@@ -67,7 +67,11 @@ function plot_learning_curves_levels(cfg)
                           'scr_mean_amp',          'Mean SCR amplitude (uS)'
                           'collision_scr_amp_mean','Event-locked SCR amp. (uS)' }, Teda
         'Eye',         { 'pupil_mean',             'Mean pupil diam. (a.u.)'
-                          'pupil_slope',            'Within-trial pupil slope'
+                          % OLD (column not in eye_features_v2, replaced 2026-11-26): 'pupil_slope',            'Within-trial pupil slope'
+                          'pupil_mean_norm',        'Pupil, normalised to rest'
+                          'gaze_entropy',           'Gaze entropy (bits)'
+                          'fixation_rate',          'Fixation rate'
+                          'fixation_mean_dur',      'Mean fixation duration'
                           'gaze_dispersion',        'Gaze dispersion (a.u.)'
                           'saccade_rate',           'Saccade rate (per s)' },       Teye
         'Performance', { 'duration_s',             'Completion time (s)'

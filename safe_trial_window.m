@@ -45,7 +45,7 @@ function [t_start, t_end] = safe_trial_window(ev_path)
     else
         return;
     end
-
+    
     if iscell(t_col), t_col = str2double(t_col); end
     if numel(t_col) ~= numel(labels)
         warning('safe_trial_window: time vector / label count mismatch for %s', ev_path);
@@ -55,7 +55,7 @@ function [t_start, t_end] = safe_trial_window(ev_path)
     end_mask   = contains(labels,'END')   & ~contains(labels,'START');
     start_mask = contains(labels,'START') & ~contains(labels,'END');
     kb_mask    = contains(labels,'[Publisher]') & contains(labels,'event_spacebar');
-
+    
     if ~any(end_mask), return; end
     t_end = t_col(find(end_mask,1,'last'));
 
@@ -65,5 +65,10 @@ function [t_start, t_end] = safe_trial_window(ev_path)
     elseif any(start_mask)
         t_start = t_col(find(start_mask,1,'first'));
     end
-
+    % Test3: fixed 180 s before the end event (not earlier than the first keypress / start)
+    if contains(ev_path, 'Test3')
+        t_first = min(t_col(kb_mask & t_col < t_end));
+        if isempty(t_first), t_first = min(t_col(start_mask)); end
+        t_start = max(t_end - 180, t_first);
+    end
 end

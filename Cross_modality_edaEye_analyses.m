@@ -125,7 +125,8 @@ saveas(fig,fullfile(fig_dir,'A3_saccade_eda.png'));
 
 %% === Analysis 4: gaze entropy predicts pupil diameter (block level) ===
 fprintf('\n=== A4: Gaze entropy -> pupil (LMM, training phase) ===\n');
-Ytr2=Yb(strcmp(Yb.phase_type,'training')&isfinite(Yb.gaze_entropy)&isfinite(Yb.pupil_mean_bc),:);
+% OLD (column not in eye_features_v2, replaced 2026-11-26): Ytr2=Yb(strcmp(Yb.phase_type,'training')&isfinite(Yb.gaze_entropy)&isfinite(Yb.pupil_mean_bc),:);
+Ytr2=Yb(strcmp(Yb.phase_type,'training')&isfinite(Yb.gaze_entropy)&isfinite(Yb.pupil_mean_norm),:);
 Ytr2.entropy_z=nan(height(Ytr2),1);
 for si=1:numel(subj_u)
     idx=strcmp(Ytr2.subject,subj_u{si});
@@ -135,7 +136,8 @@ end
 Ytr2=Ytr2(isfinite(Ytr2.entropy_z),:);
 fprintf('Block rows for A4: %d\n',height(Ytr2));
 try
-    lme4=fitlme(Ytr2,'pupil_mean_bc ~ entropy_z * haptic + (1|subject)');
+    % OLD (column not in eye_features_v2, replaced 2026-11-26): lme4=fitlme(Ytr2,'pupil_mean_bc ~ entropy_z * haptic + (1|subject)');
+    lme4=fitlme(Ytr2,'pupil_mean_norm ~ entropy_z * haptic + (1|subject)');
     disp(lme4.Coefficients(:,{'Name','Estimate','SE','tStat','pValue'}));
     all_results.A4_lme=lme4;
 catch ME, fprintf('LMM failed: %s\n',ME.message); end
@@ -143,10 +145,14 @@ catch ME, fprintf('LMM failed: %s\n',ME.message); end
 fig=figure('Position',[50 50 700 450]);
 hold on;
 yN=Ytr2(~Ytr2.haptic,:); yH=Ytr2(Ytr2.haptic,:);
-scatter(yN.entropy_z,yN.pupil_mean_bc,20,CN,'filled','MarkerFaceAlpha',0.3);
-scatter(yH.entropy_z,yH.pupil_mean_bc,20,CH,'filled','MarkerFaceAlpha',0.3);
-fN4=polyfit(yN.entropy_z(isfinite(yN.pupil_mean_bc)),yN.pupil_mean_bc(isfinite(yN.pupil_mean_bc)),1);
-fH4=polyfit(yH.entropy_z(isfinite(yH.pupil_mean_bc)),yH.pupil_mean_bc(isfinite(yH.pupil_mean_bc)),1);
+% OLD (column not in eye_features_v2, replaced 2026-11-26): scatter(yN.entropy_z,yN.pupil_mean_bc,20,CN,'filled','MarkerFaceAlpha',0.3);
+scatter(yN.entropy_z,yN.pupil_mean_norm,20,CN,'filled','MarkerFaceAlpha',0.3);
+% OLD (column not in eye_features_v2, replaced 2026-11-26): scatter(yH.entropy_z,yH.pupil_mean_bc,20,CH,'filled','MarkerFaceAlpha',0.3);
+scatter(yH.entropy_z,yH.pupil_mean_norm,20,CH,'filled','MarkerFaceAlpha',0.3);
+% OLD (column not in eye_features_v2, replaced 2026-11-26): fN4=polyfit(yN.entropy_z(isfinite(yN.pupil_mean_bc)),yN.pupil_mean_bc(isfinite(yN.pupil_mean_bc)),1);
+fN4=polyfit(yN.entropy_z(isfinite(yN.pupil_mean_norm)),yN.pupil_mean_norm(isfinite(yN.pupil_mean_norm)),1);
+% OLD (column not in eye_features_v2, replaced 2026-11-26): fH4=polyfit(yH.entropy_z(isfinite(yH.pupil_mean_bc)),yH.pupil_mean_bc(isfinite(yH.pupil_mean_bc)),1);
+fH4=polyfit(yH.entropy_z(isfinite(yH.pupil_mean_norm)),yH.pupil_mean_norm(isfinite(yH.pupil_mean_norm)),1);
 xl4=[-3 3]; plot(xl4,polyval(fN4,xl4),'-','Color',CN,'LineWidth',2);
 plot(xl4,polyval(fH4,xl4),'-','Color',CH,'LineWidth',2);
 xlabel('Gaze entropy (within-subject z-score, bits)');
@@ -161,7 +167,8 @@ levels=1:5; lnames={'L1','L2','L3','L4','L5'};
 mu_eda_N=nan(5,1); mu_eda_H=nan(5,1); se_eda_N=nan(5,1); se_eda_H=nan(5,1);
 mu_pup_N=nan(5,1); mu_pup_H=nan(5,1); se_pup_N=nan(5,1); se_pup_H=nan(5,1);
 for li=1:5
-    lv=sprintf('Training_L%d',li);
+    % OLD (phase names in the data are level_L1..level_L5, fixed 2026-11-26): lv=sprintf('Training_L%d',li);
+    lv=sprintf('level_L%d',li);
     jl=J(strcmp(J.phase,lv),:);
     xN=jl.scr_amp_local_bc(~jl.haptic); xH=jl.scr_amp_local_bc(jl.haptic);
     yN=jl.pupil_response_norm(~jl.haptic); yH=jl.pupil_response_norm(jl.haptic);
