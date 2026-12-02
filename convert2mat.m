@@ -22,10 +22,10 @@
 clear; clc;
 
 % CONFIGURE PATHS
-sharks_root  = '/home/acatalano/Desktop/Virtues_Data/';  
-output_root  = fullfile(expanduser('~'), 'Desktop', 'Virtues_Data');
+sharks_root  = '/home/acatalano/VIRTUES/recordings/';  %subject_Racheal/resting_state/Racheal_r1
+output_root  = fullfile(expanduser('~'), 'Desktop/Virtues_Data/Racheal');
 % CORRECT — use curly braces for cell array of strings
-SUBJECTS_TO_RUN = {'subject_io'};
+SUBJECTS_TO_RUN = {'subject_Racheal'};
 % NOMINAL SAMPLING RATES ----------------------------
 FS_NIDAQ = 3000;   % Hz  accelerometer + force
 FS_GSR   = 10;     % Hz  Shimmer (approximate, used as fallback)

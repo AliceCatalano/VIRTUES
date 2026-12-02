@@ -7,8 +7,8 @@
 
 clear; clc;close all;
 
-output_root    = fullfile(expanduser('~'), 'Desktop', 'Virtues_Data');
-mat_folder     = fullfile(output_root, 'subject_s39N', 'Test2'); %, Baseline1/Level1/
+output_root    = fullfile(expanduser('~'), 'Desktop', 'Virtues_Data/Rachael');
+mat_folder     = '/home/acatalano/Desktop/Virtues_Data/Racheal/subject_Racheal/resting_state/Racheal_r2'; %, Baseline1/Level1/
 
 bp_lo = 80; bp_hi = 1000;
 

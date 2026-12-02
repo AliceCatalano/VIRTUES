@@ -4,7 +4,7 @@ import numpy as np
 from rosbags.rosbag2 import Reader
 from rosbags.typesys import Stores, get_typestore
 
-bag_dir = "/home/acatalano/Desktop/Virtues_Data/subject_io/videos/Test1/video_bag_20261019_152742"
+bag_dir = "/home/acatalano/VIRTUES/recordings/subject_Racheal/videos/Baseline1/Level1/video_bag_20261125_163754"
 output  = os.path.join(bag_dir, "video.mp4")
 
 typestore = get_typestore(Stores.ROS2_HUMBLE)
