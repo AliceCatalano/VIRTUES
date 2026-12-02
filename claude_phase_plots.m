@@ -11,13 +11,13 @@ nL = size(M.TR, 1);
 % Training: one y range shared by all levels
 yl = yrange(M.TR);
 for l = 1:nL
-    Y = squeeze(M.TR(l, :, :));                     % 10 reps x subjects
+    Y = reshape(M.TR(l, :, :), size(M.TR, 2), []);                     % 10 reps x subjects
     draw(Y, {1:10}, 1:10, arrayfun(@num2str, 1:10, 'UniformOutput', false), 'Repetition', ...
          M.grp, label, sprintf('Training, Level %d', l), yl, fullfile(outdir, sprintf('%s_training_L%d.png', tag, l)));
 end
 
 % Baseline: Baseline1 (levels 1-5) then Baseline2 (levels 1-5)
-B  = [squeeze(M.BL(:, 1, :)); squeeze(M.BL(:, 2, :))];
+B  = [reshape(M.BL(:, 1, :), size(M.BL, 1), []); reshape(M.BL(:, 2, :), size(M.BL, 1), [])];   % reshape keeps the shape with one subject
 lv = arrayfun(@(k) sprintf('L%d', k), 1:nL, 'UniformOutput', false);
 draw(B, {1:nL, nL+1:2*nL}, 1:2*nL, [lv lv], 'Baseline 1 (levels 1-5)   |   Baseline 2 (levels 1-5)', ...
      M.grp, label, 'Elastic baselines', yrange(B), fullfile(outdir, sprintf('%s_baseline.png', tag)));

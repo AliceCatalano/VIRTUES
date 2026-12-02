@@ -143,3 +143,31 @@ def image_fit(s, path, x, y, w, h, align='center'):
 
 def caption(s, x, y, w, t):
     return text(s, x, y, w, 0.3, t, size=11, color=MSO_THEME_COLOR.TEXT_2)
+
+
+def code_box(s, x, y, w, h, code, ref, size=10):
+    """Monospace code excerpt on a light card, with the file:line reference above it."""
+    card(s, x, y, w, h)
+    text(s, x + 0.15, y + 0.1, w - 0.3, 0.3, ref, size=11, color=MSO_THEME_COLOR.ACCENT_2, bold=True)
+    tb = s.shapes.add_textbox(Inches(x + 0.15), Inches(y + 0.45), Inches(w - 0.3), Inches(h - 0.55))
+    tf = tb.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for i, line in enumerate(code.strip('\n').split('\n')):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        r = p.add_run(); r.text = line; r.font.name = 'Courier New'; r.font.size = Pt(size)
+        r.font.color.theme_color = MSO_THEME_COLOR.TEXT_1
+    return tb
+
+
+def path_list(s, x, y, w, h, head, rows, size=12):
+    """Card listing figure files (bold, monospace-free) with a comment after each: rows = [(path, comment), ...]."""
+    card(s, x, y, w, h)
+    text(s, x + 0.2, y + 0.15, w - 0.4, 0.35, head, size=15, color=MSO_THEME_COLOR.ACCENT_2, bold=True)
+    tb = s.shapes.add_textbox(Inches(x + 0.2), Inches(y + 0.6), Inches(w - 0.4), Inches(h - 0.7))
+    tf = tb.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for i, (pth, com) in enumerate(rows):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph(); p.space_after = Pt(5)
+        r = p.add_run(); r.text = pth; r.font.bold = True; r.font.size = Pt(size - 1); r.font.color.theme_color = MSO_THEME_COLOR.ACCENT_2
+        r = p.add_run(); r.text = '  ' + com; r.font.size = Pt(size); r.font.color.theme_color = MSO_THEME_COLOR.TEXT_1
+    return tb

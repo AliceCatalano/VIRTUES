@@ -32,6 +32,7 @@ for lv = 1:5
     in = strcmp(cellstr(T.phase), sprintf('level_L%d', lv));
     for g = 1:2
         subs = subjects(hf == (g == 2));
+        if isempty(subs), continue, end                     % group without subjects (single-subject run)
         v = nan(size(subs));
         for s = 1:numel(subs), v(s) = mean(T.(RANK_BY)(in & strcmp(cellstr(T.subject), subs{s})), 'omitnan'); end
         [vmax, imax] = max(v);   [vmin, imin] = min(v);
@@ -50,6 +51,7 @@ for lv = 1:5
             trs = cell(numel(subs), 1);
             for s = 1:numel(subs), trs{s} = load_trial(cfg, subs{s}, lv, REPS(r)); end
             trs = trs(~cellfun(@isempty, trs));
+            if isempty(trs), continue, end                   % no subject with this repetition in this group
             Tmax  = ceil(max([cellfun(@(x) x.dur, trs); 1]));
             edges = 0:BIN:Tmax;   x = edges(1:end-1) + BIN/2;
             SCL = nan(numel(trs), numel(x));   SCR = SCL;

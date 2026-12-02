@@ -13,7 +13,7 @@ nL = size(M.TR,1); nR = size(M.TR,2); x = 1:nR; grp = logical(M.grp(:));
 CN = [64 96 179]/255; CH = [139 82 168]/255; col = {CN,CH}; dark = {CN*.55,CH*.55}; names = {'NHF','HF'};
 ymin = min(M.TR(:)); ymax = max(M.TR(:)); pad = 0.05*(ymax-ymin); yl = [ymin-pad ymax+pad];   % common to all levels
 for l = 1:nL
-    Y = squeeze(M.TR(l,:,:));                 % nR x nS
+    Y = reshape(M.TR(l,:,:), size(M.TR,2), []);   % nR x nS (reshape, not squeeze: keeps the shape with one subject)                 % nR x nS
     fig = figure('Color','w','Position',[60 60 1100 480],'Visible','off');
     for g = 1:2
         ax = subplot(1,2,g); hold(ax,'on'); idx = find(grp == (g==2))';

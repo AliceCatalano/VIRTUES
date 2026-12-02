@@ -27,6 +27,7 @@ list = {   % file, column, label, transform
  % 'force_vibration_features_clean.mat', 'tssf',               'log TSSF',                'log';
  % 'force_vibration_features_clean.mat', 'tssv',               'log TSSV',                'log'};
 if strcmp(getenv('CLAUDE_ONLY_EYE'), '1'), list = claude_eye_metric_list(); end   % eye-only run from claude_eye_generate_all.m
+if strcmp(getenv('CLAUDE_ALL_METRICS'), '1'), list = claude_all_metric_list(); end   % every metric, from claude_regenerate_all.m
 cache = containers.Map(); repsfx = ''; if REP_LEVEL, repsfx = '_rep'; end
 for xi = 1:size(X,1)
     D = claude_metric_matrices(P,X{xi,1},[],5,10,3);

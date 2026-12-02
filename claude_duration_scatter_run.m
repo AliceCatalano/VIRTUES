@@ -20,6 +20,7 @@ list = {   % file, column, label, transform
  % 'force_vibration_features_clean.mat', 'tssf',               'log TSSF',                'log';
  % 'force_vibration_features_clean.mat', 'tssv',               'log TSSV',                'log'};
 if strcmp(getenv('CLAUDE_ONLY_EYE'), '1'), list = claude_eye_metric_list(); end   % eye-only run from claude_eye_generate_all.m
+if strcmp(getenv('CLAUDE_ALL_METRICS'), '1'), list = claude_all_metric_list(); end   % every metric, from claude_regenerate_all.m
 cache = containers.Map();
 for i = 1:size(list,1)
     f = list{i,1}; col = list{i,2};
