@@ -11,3 +11,4 @@ subject_io/
 *.mat
 *.asv
 *.fig
+pycache/

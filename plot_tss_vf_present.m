@@ -25,8 +25,7 @@ fprintf('All figures will be saved to:\n  %s\n\n',fig_dir);
 
 fprintf('--- Part 0: Signal quality ---\n');
 
-cases = {'subject_s40H','level_L3','rep_05','GOOD (s03H, L3r5)'
-    'subject_s11N','level_L3','rep_05','EXCLUDED — noise (s11N, L3r5)'};
+cases = {'subject_s40H','level_L3','rep_05','GOOD (s03H, L3r5)' 'subject_s11N','level_L3','rep_05','EXCLUDED — noise (s11N, L3r5)'};
 
 fig0=figure('Position',[2000 2000 1800 1900]);
 tl0=tiledlayout(2,3,'TileSpacing','compact','Padding','compact');
@@ -59,7 +58,8 @@ for ci=1:2
     A_left(abs(A_left)<THR)=0; 
     A_right(abs(A_right)<THR)=0;
     A_comb=A_left+A_right;
-    tssv=sum(A_comb.^2)*dt; % separate 
+    %tssv=sum(A_comb.^2)*dt; % separate 
+    tssv=sum(A_comb.^2)
     col=local_ternary(ci==1,[0.2 0.6 0.2],[0.8 0.2 0.2]);
 
     nexttile; plot(t_win-t_win(1),seg(:,1),'Color',[0.6 0.6 0.6],'LineWidth',0.5);
