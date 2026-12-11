@@ -18,6 +18,34 @@ the audio-mixer contact mics running next to the video:
     show WINDOW_S seconds (half in the past, half in the future).
     Green / red vertical lines = TRIAL_START / TRIAL_END.
 
+COLLISION MARKS (added 2 Dec 2026)
+    The collision detector of CollisionAnalysis_Auto.m is repeated here on the
+    mixer channels of the trial, and every detected collision is marked:
+      * a RED vertical line at the time of the collision, drawn over all rows of
+        both side panels (thick on the side whose channels were louder, thinner
+        on the other side), so it runs by with the signals;
+      * in the video: a red frame + "COLLISION n (LEFT/RIGHT)" for 0.5 s after
+        the collision, and a running counter;
+      * claude_wood_video_collisions.csv: every detected collision (trial, time
+        from START, side, envelope peak, video time).
+    Detector (as CollisionAnalysis_Auto.m): remove mean, band-pass 80-1000 Hz
+    (here a 4th order Butterworth, zero phase; MATLAB uses its own bandpass()
+    FIR, so counts can differ by +-1 per trial from collision_results.mat),
+    absolute value, maximum over the six mixer channels, RMS envelope over
+    20 ms, peaks >= 0.015 at least 0.5 s apart, inside TRIAL_START..TRIAL_END
+    (global_tvec.mat; the MATLAB code uses safe_trial_window.m, the same for
+    the levels). The side is the one whose channels were louder (+-50 ms).
+
+COLLISION TYPES (added 7 Dec 2026)
+    If claude_wood_collision_types_rachael.py has been run, its list
+    (rachael_collision_types.csv) gives every collision one of the 4 types of
+    claude_wood_collision_spectra.m (NIDAQ features). The line, the frame and the
+    text then take the colour and name of the type (instead of red):
+      1 magenta STRONG, long decay   2 yellow WEAK   3 cyan SLOW   4 orange HIGH-FREQ
+    A collision is matched by trial and time from START (within 10 ms). A
+    collision without a type (no NIDAQ features) stays red. The names only
+    describe the cluster centres; they are not proven physical categories.
+
 Read-only: it reads the video and the corrected .mat files written by
 claude_wood_convert2mat_synced.m (~/Desktop/Virtues_Data_synced), and only
 writes into OUT_DIR.
@@ -87,6 +115,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import scipy.io as sio
 from scipy import signal
+from scipy.ndimage import uniform_filter1d
 
 import matplotlib
 matplotlib.use("Agg")
@@ -123,6 +152,36 @@ ACC_BAND = (10.0, 1000.0)    # Hz, band-pass for display (removes gravity / drif
 MIX_BAND = (80.0, 1400.0)    # Hz, band-pass for display of the mixer
 SYNC_BAND_MIX = (200.0, 1400.0)
 SYNC_BAND_VID = (300.0, 3500.0)
+
+COLL_BAND = (80.0, 1000.0)   # Hz   = AUDIO_BP_LOW/HIGH in CollisionAnalysis_Auto.m
+COLL_RMS_S = 0.02            # s    = AUDIO_RMS_WIN_SEC
+COLL_THRESH = 0.015          #      = thresh
+COLL_MIN_DIST_S = 0.5        # s    = PEAK_MIN_DIST_SEC
+COLL_COLOR = (0, 0, 255)     # BGR red for the video overlay
+COLL_ROWS = []               # filled by render_trial, written to the csv
+TYPES_CSV = os.path.join(OUT_DIR, "claude_wood_collision_types", "rachael_collision_types.csv")
+TYPE_NAMES = {1: "STRONG, long decay", 2: "WEAK", 3: "SLOW", 4: "HIGH-FREQ"}
+TYPE_HEX = {1: "#ff00ff", 2: "#ffe600", 3: "#00ffff", 4: "#ff8c00", 0: "#ff0000"}   # 0 = no type
+
+
+def type_bgr(k):
+    h = TYPE_HEX[k]
+    return (int(h[5:7], 16), int(h[3:5], 16), int(h[1:3], 16))
+
+
+def add_types(T):
+    """c['type'] = 1..4 from TYPES_CSV (same trial, time from START within 10 ms), else 0."""
+    known = []
+    if os.path.isfile(TYPES_CSV):
+        with open(TYPES_CSV) as f:
+            f.readline()
+            for ln in f:
+                p = ln.split(",")
+                if p[0] == T["rel"]:
+                    known.append((float(p[1]), int(p[3])))
+    for c in T["coll"]:
+        dt = c["t"] - T["start"]
+        c["type"] = next((k for t, k in known if abs(t - dt) < 0.01), 0)
 
 PAD_S = 2.0           # seconds of video before START and after END
 WINDOW_S = 4.0        # seconds shown in each side panel
@@ -175,6 +234,8 @@ def load_trial(rel):
                       "fs": float(getattr(S, "fs_nominal", 3000))}
     if np.isnan(T["end"]):
         T["end"] = T["acc"]["t"][-1] if "acc" in T else T["start"] + 10
+    detect_collisions(T)
+    add_types(T)
     return T
 
 
@@ -183,6 +244,40 @@ def bandpass(x, fs, band):
     hi = min(band[1], 0.45 * fs)
     sos = signal.butter(4, [band[0], hi], btype="bandpass", fs=fs, output="sos")
     return signal.sosfiltfilt(sos, x, axis=0)
+
+
+def detect_collisions(T):
+    """CollisionAnalysis_Auto.m on the mixer channels of a trial -> T['coll'] = list of {t (unix s), env, side}."""
+    T["coll"] = []
+    if "mix" not in T:
+        return
+    M = T["mix"]
+    names = M["names"]
+    L = [names.index(c) for c in MIXER_LEFT if c in names]
+    R = [names.index(c) for c in MIXER_RIGHT if c in names]
+    if not (L or R):
+        return
+    t = M["t"]
+    fs = 1.0 / np.median(np.diff(t))
+    X = np.nan_to_num(M["x"][:, L + R])
+    X = X - np.nanmean(X, axis=0)
+    hi = min(COLL_BAND[1], 0.45 * fs)
+    sos = signal.butter(4, [COLL_BAND[0], hi], btype="bandpass", fs=fs, output="sos")
+    Y = np.abs(signal.sosfiltfilt(sos, X, axis=0))
+    sig = Y.max(axis=1)                                    # out = max(out, abs(col))
+    win = max(3, int(round(fs * COLL_RMS_S)))
+    env = np.sqrt(uniform_filter1d(sig ** 2, win, mode="nearest"))   # sqrt(movmean(sig.^2, win))
+    idx = np.where((t >= T["start"]) & (t <= T["end"]))[0]
+    if len(idx) < 10 * win:
+        return
+    pk, _ = signal.find_peaks(env[idx], height=COLL_THRESH, distance=max(1, int(round(COLL_MIN_DIST_S * fs))))
+    nl = len(L)
+    for k in pk:
+        i = idx[k]
+        a, b = max(0, i - int(0.05 * fs)), i + int(0.05 * fs) + 1
+        lv = Y[a:b, :nl].max() if nl else 0.0
+        rv = Y[a:b, nl:].max() if len(R) else 0.0
+        T["coll"].append({"t": float(t[i]), "env": float(env[i]), "side": "L" if lv >= rv else "R"})
 
 
 def onset_on_grid(t, x_abs, g0, n):
@@ -411,6 +506,13 @@ def make_strip(T, side, t_a, t_b, H, pxps):
         ax.axhline(0, color="#444444", lw=0.5)
         for tv, col in [(T["start"], "#33dd55"), (T["end"], "#ff4444")]:
             ax.axvline(tv, color=col, lw=1.2)
+        for c in T["coll"]:                                  # detected collisions: thick = this side, thin = other side
+            if t_a <= c["t"] <= t_b:
+                ax.axvline(c["t"], color=TYPE_HEX[c["type"]], lw=2.2 if c["side"] == side else 1.2, zorder=10,
+                           alpha=1.0 if c["side"] == side else 0.6)
+                if r == 0 and c["type"]:                     # type number next to the line, top row
+                    ax.text(c["t"] + 0.04, 0.04, "T%d" % c["type"], transform=ax.get_xaxis_transform(),
+                            color=TYPE_HEX[c["type"]], fontsize=11, fontweight="bold", zorder=11, clip_on=True)
         if r < 3:
             labels.append("NIDAQ %s (%s)" % (nid[r], "xyz"[r]))
             if "acc" in T and nid[r] in T["acc"]["names"]:
@@ -487,6 +589,8 @@ def render_trial(rel, S, W, H, fps):
     stripL, labL = make_strip(T, "L", s_a, s_b, H, pxps)
     stripR, labR = make_strip(T, "R", s_a, s_b, H, pxps)
 
+    for i, c in enumerate(T["coll"], 1):
+        COLL_ROWS.append((rel, i, c["t"] - T["start"], c["side"], c["env"], (c["t"] - t0n - a) / (1 + b), c["type"]))
     out_dir = os.path.join(OUT_DIR, "clips")
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, rel.replace("/", "_") + ".mp4")
@@ -520,6 +624,21 @@ def render_trial(rel, S, W, H, fps):
                     (255, 255, 255), 2, cv2.LINE_AA)
         if inside:
             cv2.circle(img, (W - 18, 18), 8, (0, 0, 255), -1)
+        done = [c for c in T["coll"] if c["t"] <= u]
+        cv2.putText(img, "collisions detected: %d / %d" % (len(done), len(T["coll"])), (8, 48),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, COLL_COLOR, 2, cv2.LINE_AA)
+        for k, name in TYPE_NAMES.items():                  # legend with running count per type
+            n = sum(1 for c in done if c["type"] == k)
+            pos = (8, H - 12 - 24 * (len(TYPE_NAMES) - k))
+            cv2.putText(img, "T%d %s: %d" % (k, name, n), pos, cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 4, cv2.LINE_AA)
+            cv2.putText(img, "T%d %s: %d" % (k, name, n), pos, cv2.FONT_HERSHEY_SIMPLEX, 0.55, type_bgr(k), 1, cv2.LINE_AA)
+        if done and u - done[-1]["t"] <= 0.5:                # flash for 0.5 s after each collision
+            k = done[-1]["type"]
+            cv2.rectangle(img, (0, 0), (W - 1, H - 1), type_bgr(k), 10)
+            msg = "COLLISION %d (%s)  %s" % (len(done), "LEFT" if done[-1]["side"] == "L" else "RIGHT",
+                                            "T%d %s" % (k, TYPE_NAMES[k]) if k else "no type")
+            x = max(8, (W - cv2.getTextSize(msg, cv2.FONT_HERSHEY_SIMPLEX, 0.9, 2)[0][0]) // 2)
+            cv2.putText(img, msg, (x, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.9, type_bgr(k), 2, cv2.LINE_AA)
         frame_out[:, :PANEL_W] = pL
         frame_out[:, PANEL_W:PANEL_W + W] = img
         frame_out[:, PANEL_W + W:PANEL_W + W + PANEL_W] = pR
@@ -551,6 +670,13 @@ def cmd_render(args):
         o = render_trial(rel, S, W, H, fps)
         if o:
             made.setdefault(rel.split("/")[0], []).append(o)
+    if COLL_ROWS:
+        cp = os.path.join(OUT_DIR, "claude_wood_video_collisions.csv")
+        with open(cp, "w") as f:
+            f.write("trial,n,t_from_start_s,side,envelope_peak,video_time_s,type\n")
+            for r in COLL_ROWS:
+                f.write("%s,%d,%.3f,%s,%.4f,%.3f,%d\n" % r)
+        print("collision list:", cp, "(%d collisions)" % len(COLL_ROWS))
     # one file per level (clips joined without re-encoding)
     for level, files in made.items():
         if len(files) < 2:
